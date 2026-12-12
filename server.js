@@ -43,12 +43,12 @@ function clean(b, admin) {
   if ('pratos' in b) o.pratos = (Array.isArray(b.pratos) ? b.pratos : []).map(prato).filter(x => x.nome).slice(0, 10);
   return o;
 }
-const TIPOS = ['salgado', 'doce'];
+const TIPOS = ['salgado', 'doce', 'bebida', 'outro'];
 // prato = { nome, tipo }; aceita texto simples, com "(doce)"/"(salgado)" no fim
 function prato(x) {
   if (x && typeof x === 'object') return { nome: str(x.nome, 60), tipo: TIPOS.includes(x.tipo) ? x.tipo : '' };
   let nome = str(x, 80), tipo = '';
-  const m = nome.match(/\s*\((salgado|doce)\)\s*$/i);
+  const m = nome.match(/\s*\((salgado|doce|bebida|outro)\)\s*$/i);
   if (m) { tipo = m[1].toLowerCase(); nome = nome.slice(0, m.index).trim(); }
   return { nome: nome.slice(0, 60), tipo };
 }
