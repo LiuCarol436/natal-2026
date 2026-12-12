@@ -49,6 +49,23 @@ td button{min-height:36px;padding:4px 12px;font-size:14px}
 .notes{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .note{background:var(--card);border-left:4px solid var(--acc);border-radius:10px;padding:10px 14px;font-size:15px}
 .note b{display:block;font-size:14px;color:var(--green)}
+.grp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.gc{background:var(--card);border-radius:16px;padding:14px 16px;border-top:5px solid var(--acc)}
+.gc.doce{border-top-color:#d4a017}.gc.bebida{border-top-color:#3b7a9a}.gc.outro{border-top-color:var(--green)}
+.gc h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:baseline}
+.gc h3 span{font-size:24px;font-weight:800}
+.gc ul{list-style:none;margin:0;padding:0}
+.gc li{padding:7px 0;border-top:1px solid var(--line)}
+.gc li b{display:block}
+.gc li small{color:var(--mut);font-size:13px}
+.gc .none{color:var(--mut);font-size:14px;margin:0}
+.ptipo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.ptipo button{min-height:40px;padding:4px;font-size:14px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.ptipo button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.padd{display:flex;gap:6px}.padd input{flex:1}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pchip{display:inline-flex;align-items:center;gap:4px;background:var(--line);border-radius:99px;padding:2px 4px 2px 10px;font-size:14px}
+.pchip button{min-height:28px;width:28px;padding:0;background:transparent;color:var(--ink);font-size:16px}
 .empty{padding:22px;text-align:center;color:var(--mut);background:var(--card);border-radius:16px;margin-top:12px}
 dialog{border:3px solid var(--green);border-radius:20px;background:var(--cream);color:var(--ink);padding:22px;width:min(480px,92vw)}
 dialog::backdrop{background:#0007}
@@ -111,7 +128,10 @@ dialog input,dialog select,dialog textarea{width:100%}
   <label for="fs">Resposta</label>
   <select id="fs"><option value="pendente">Sem resposta</option><option value="sim">Vai</option><option value="talvez">Talvez</option><option value="nao">Não vai</option></select>
   <label for="fp">Quantas pessoas vêm</label><input id="fp" type="number" min="0" max="50" inputmode="numeric">
-  <label for="fpr">Pratos da ceia (um por linha; escreva no fim "(salgado)", "(doce)", "(bebida)" ou "(outro)")</label><textarea id="fpr" rows="3" maxlength="500" placeholder="Farofa (salgado)&#10;Pudim (doce)&#10;Refrigerante (bebida)"></textarea>
+  <span class="lbl" style="display:block;font-size:14px;color:var(--mut);margin:10px 0 4px">Pratos da ceia</span>
+  <div class="ptipo" role="group" aria-label="Tipo do prato"><button type="button" data-pt="salgado" aria-pressed="true">Salgado</button><button type="button" data-pt="doce" aria-pressed="false">Doce</button><button type="button" data-pt="bebida" aria-pressed="false">Bebida</button><button type="button" data-pt="outro" aria-pressed="false">Outros</button></div>
+  <div class="padd"><input id="fpr" maxlength="60" placeholder="Ex.: Farofa" aria-label="Nome do prato"><button type="button" id="fpradd">Adicionar</button></div>
+  <div class="pchips" id="fprc"></div>
   <label for="fo">Observações (restrição alimentar, horário, o que vai levar…)</label><textarea id="fo" rows="3" maxlength="500"></textarea>
   <div class="row"><button type="button" class="ghost" id="del">Remover</button><button type="button" class="ghost" id="cancel">Cancelar</button><button type="submit">Salvar</button></div>
 </form></dialog>
@@ -159,7 +179,9 @@ function render(){
   const TO={salgado:0,doce:1,bebida:2,outro:3,'':4};items.sort((a,b)=>TO[a.t]-TO[b.t]||a.x.localeCompare(b.x,'pt-BR'));
   const nS=items.filter(i=>i.t==='salgado').length,nD=items.filter(i=>i.t==='doce').length,nB=items.filter(i=>i.t==='bebida').length,nO=items.length-nS-nD-nB;
   const conf=items.filter(i=>i.s==='sim').length,rep=Object.values(cnt).filter(v=>v>1).length;
-  $('#pratos').innerHTML=items.length?`<p class="legend" style="margin:0 0 10px">${conf} ${conf===1?'item confirmado':'itens confirmados'} (${nS} ${nS===1?'salgado':'salgados'}, ${nD} ${nD===1?'doce':'doces'}, ${nB} ${nB===1?'bebida':'bebidas'}, ${nO} ${nO===1?'outro':'outros'})${items.length>conf?` e mais ${items.length-conf} de quem disse talvez`:''}${rep?` · <b style="color:var(--acc)">${rep} ${rep===1?'prato repetido':'pratos repetidos'}</b>`:''}</p><table class="stack"><thead><tr><th>Prato</th><th>Tipo</th><th>Quem leva</th></tr></thead><tbody>${items.map(i=>`<tr><td><b>${esc(i.x)}</b>${cnt[norm(i.x)]>1?' <span class="pill p-nao">repetido</span>':''}</td><td>${({salgado:'Salgado',doce:'Doce',bebida:'Bebida',outro:'Outros'})[i.t]||'Outros'}</td><td>${esc(i.quem)}${i.s==='talvez'?' <span class="pill p-talvez">talvez</span>':''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhum prato combinado ainda. Cada família traz 2 ou 3 itens: pelo menos 1 salgado e 1 doce.</div>';
+  const GT=[['salgado','Salgados'],['doce','Doces'],['bebida','Bebidas'],['outro','Outros']];
+  const tp=i=>GT.some(g=>g[0]===i.t)?i.t:'outro';
+  $('#pratos').innerHTML=items.length?`<p class="legend" style="margin:0 0 10px">${conf} ${conf===1?'item confirmado':'itens confirmados'}${items.length>conf?` e mais ${items.length-conf} de quem disse talvez`:''}${rep?` · <b style="color:var(--acc)">${rep} ${rep===1?'prato repetido':'pratos repetidos'}</b>`:''}</p><div class="grp">${GT.map(([k,l])=>{const its=items.filter(i=>tp(i)===k);return `<div class="gc ${k}"><h3>${l}<span>${its.length}</span></h3>${its.length?`<ul>${its.map(i=>`<li><b>${esc(i.x)}${cnt[norm(i.x)]>1?' <span class="pill p-nao">repetido</span>':''}</b><small>${esc(i.quem)}${i.s==='talvez'?' · talvez':''}</small></li>`).join('')}</ul>`:'<p class="none">Nenhum ainda</p>'}</div>`}).join('')}</div>`:'<div class="empty">Nenhum prato combinado ainda. Cada família traz 2 ou 3 itens: pelo menos 1 salgado e 1 doce.</div>';
   const ns=rows.filter(r=>String(r.obs||'').trim());
   $('#notes').innerHTML=ns.length?`<div class="notes">${ns.map(r=>`<div class="note"><b>${esc(r.nome)} · ${LBL[st(r)]}</b>${esc(r.obs)}</div>`).join('')}</div>`:'<div class="empty">Nenhuma observação por enquanto.</div>';
 }
@@ -171,17 +193,25 @@ $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(
 function openEdit(r){
   editing=r||null;
   $('#dt').textContent=r?'Editar convidado':'Novo convidado';
-  $('#fn').value=r?.nome||'';$('#fs').value=r?st(r):'pendente';$('#fp').value=r?ppl(r)||'':'';$('#fo').value=r?.obs||'';$('#fpr').value=r?pr(r).join('\n'):'';
+  $('#fn').value=r?.nome||'';$('#fs').value=r?st(r):'pendente';$('#fp').value=r?ppl(r)||'':'';$('#fo').value=r?.obs||'';edP=r?prx(r).map(p=>({nome:p.nome,tipo:p.tipo||'outro'})):[];$('#fpr').value='';edChips();
   $('#del').style.display=r?'':'none';
   $('#dlg').showModal();$('#fn').focus();
 }
 $('#add').addEventListener('click',()=>openEdit(null));
 $('#cancel').addEventListener('click',()=>$('#dlg').close());
+let edP=[],edT='salgado';
+const TN={salgado:'salgado',doce:'doce',bebida:'bebida',outro:'outros'};
+function edChips(){$('#fprc').innerHTML=edP.map((p,i)=>`<span class="pchip">${esc(p.nome)} <small>${TN[p.tipo]||''}</small><button type="button" data-pi="${i}" aria-label="Tirar ${esc(p.nome)}">×</button></span>`).join('')}
+document.querySelectorAll('[data-pt]').forEach(b=>b.addEventListener('click',()=>{edT=b.dataset.pt;document.querySelectorAll('[data-pt]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#fpr').focus()}));
+function edAdd(){const v=$('#fpr').value.trim();if(!v||edP.length>=10)return;edP.push({nome:v,tipo:edT});$('#fpr').value='';edChips()}
+$('#fpradd').addEventListener('click',edAdd);
+$('#fpr').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();edAdd()}});
+$('#fprc').addEventListener('click',e=>{const b=e.target.closest('[data-pi]');if(b){edP.splice(+b.dataset.pi,1);edChips()}});
 $('#f').addEventListener('submit',async e=>{
-  e.preventDefault();
+  e.preventDefault();if($('#fpr').value.trim())edAdd();
   const nome=$('#fn').value.trim();if(!nome)return;
   const status=$('#fs').value;
-  const data={nome,status,pessoas:parseInt($('#fp').value)||0,obs:$('#fo').value.trim(),pratos:$('#fpr').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,10)};
+  const data={nome,status,pessoas:parseInt($('#fp').value)||0,obs:$('#fo').value.trim(),pratos:edP.slice(0,10)};
   $('#dlg').close();
   try{
     if(editing)await api('/api/admin/convidados/'+editing.id,{method:'PUT',body:JSON.stringify(data)});
