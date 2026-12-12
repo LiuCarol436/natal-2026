@@ -1,0 +1,31 @@
+# Natal 2026: convite + painel. Implantado pelo Docker Manager do Hostinger.
+# Variáveis: ADMIN_PASSWORD (senha do painel), SITE (endereço, ex.: 187-41-109-44.sslip.io)
+services:
+  app:
+    image: node:22-alpine
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      DATA_DIR: /data
+      PORT: "3000"
+    # baixa a versão mais recente do código a cada reinício
+    command: >
+      sh -c "mkdir -p /srv/app && cd /srv/app &&
+      wget -qO- https://codeload.github.com/LiuCarol436/natal-2026/tar.gz/refs/heads/main | tar xz --strip-components=1 &&
+      exec node server.js"
+    volumes:
+      - dados:/data
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${SITE} --to app:3000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+    depends_on:
+      - app
+volumes:
+  dados:
+  caddy:

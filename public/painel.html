@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel · Natal 2026</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yellowtail&family=Poppins:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#a8322f;--pink:#d98a88;--cream:light-dark(#f3eee4,#22201c);--card:light-dark(#fbf8f2,#2c2924);--green:light-dark(#2f4a12,#a9c98a);--ink:light-dark(#2a1d1a,#f1e9df);--mut:light-dark(#6f625b,#b9ada2);--line:light-dark(#e2d8c8,#433d35);--acc:light-dark(#a8322f,#ef8a83)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip;background:repeating-linear-gradient(90deg,var(--red) 0 26px,var(--pink) 26px 52px);min-height:100vh;padding:28px 14px}
+.frame{max-width:1100px;margin:0 auto;background:var(--cream);border:3px solid var(--green);border-radius:28px;padding:28px clamp(16px,4vw,48px) 40px;box-shadow:0 10px 40px #0004}
+h1{font:400 clamp(44px,8vw,76px)/1.05 Yellowtail,cursive;color:var(--acc);margin:0;text-align:center}
+.when{text-align:center;font-weight:800;color:var(--acc);letter-spacing:.06em;margin:6px 0 2px;font-size:18px}
+.where{text-align:center;color:var(--green);letter-spacing:.08em;font-size:14px;margin:0 0 22px}
+.big{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:stretch}
+@media(max-width:700px){.big{grid-template-columns:minmax(0,1fr)}}
+.hero{background:var(--red);color:#fff8ee;border-radius:20px;padding:22px 26px;display:flex;flex-direction:column;justify-content:center}
+.hero b{font-size:clamp(64px,12vw,112px);line-height:1;font-weight:800}
+.hero span{font-size:18px}
+.hero small{opacity:.85;font-size:14px;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.st{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.st:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.st b{display:block;font-size:34px;line-height:1.1;font-weight:800}
+.st span{font-size:14px;color:var(--mut)}
+.st.on{border-color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
+.sim b{color:var(--green)}.nao b{color:var(--acc)}.talvez b{color:#b8860b}.pend b{color:var(--mut)}
+.bar{display:flex;height:14px;border-radius:8px;overflow:hidden;background:var(--line);margin:20px 0 6px}
+.bar i{display:block;height:100%}
+.legend{font-size:14px;color:var(--mut);margin:0 0 22px}
+h2{font-size:20px;font-weight:700;color:var(--green);margin:26px 0 10px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,select,textarea{font:16px Poppins,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px}
+#q{flex:1 1 220px}
+button{font:600 15px Poppins,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:12px;border:0;background:var(--green);color:light-dark(#fff,#1d2410);cursor:pointer}
+button.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+table{width:100%;border-collapse:collapse;margin-top:12px;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.p-sim{background:light-dark(#e3ecd5,#33421f);color:var(--green)}.p-nao{background:light-dark(#f6dcda,#4a2523);color:var(--acc)}.p-talvez{background:light-dark(#f6ebc8,#4a3e17);color:light-dark(#7a5a00,#f0d27a)}.p-pendente{background:var(--line);color:var(--mut)}
+.obs{font-size:14px;color:var(--mut)}
+td button{min-height:36px;padding:4px 12px;font-size:14px}
+.notes{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.note{background:var(--card);border-left:4px solid var(--acc);border-radius:10px;padding:10px 14px;font-size:15px}
+.note b{display:block;font-size:14px;color:var(--green)}
+.empty{padding:22px;text-align:center;color:var(--mut);background:var(--card);border-radius:16px;margin-top:12px}
+dialog{border:3px solid var(--green);border-radius:20px;background:var(--cream);color:var(--ink);padding:22px;width:min(480px,92vw)}
+dialog::backdrop{background:#0007}
+dialog label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+dialog input,dialog select,dialog textarea{width:100%}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.msg{font-size:14px;color:var(--mut);min-height:1.4em;margin:8px 0 0}
+.note-s{font-size:13px;color:var(--mut);margin-top:26px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-6.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main class="frame" id="login" hidden>
+  <h1>Painel do Natal</h1>
+  <form id="lf" style="max-width:340px;margin:20px auto 0;display:grid;gap:10px">
+    <label for="ls" style="font-weight:600">Senha</label>
+    <input id="ls" type="password" autocomplete="current-password" required>
+    <button>Entrar</button>
+    <p class="msg" id="lmsg" role="alert"></p>
+  </form>
+</main>
+<main class="frame" id="app" hidden>
+  <h1>Confirmações do Natal</h1>
+  <p class="when">DEZ | 24 | 19H</p>
+  <p class="where">RUA CORONEL LIMA ROCHA 321 · CASA AMARELA</p>
+
+  <section class="big">
+    <div class="hero"><b id="total">0</b><span>pessoas confirmadas</span><small id="heroSub">Carregando as respostas…</small></div>
+    <div class="stats" id="stats"></div>
+  </section>
+  <div class="bar" id="bar"></div>
+  <p class="legend" id="legend"></p>
+
+  <h2>Convidados</h2>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome">
+    <button id="add">Adicionar convidado</button>
+    <button class="ghost" id="paste">Colar lista</button>
+    <button class="ghost" id="copy">Copiar resumo</button>
+    <button class="ghost" id="copyLink">Copiar link do convite</button>
+    <button class="ghost" id="sair">Sair</button>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <div id="list"></div>
+
+  <h2>Pratos da ceia</h2>
+  <div id="pratos"></div>
+
+  <h2>Observações</h2>
+  <div id="notes"></div>
+
+  <p class="note-s">Cada linha é um convite (uma pessoa ou uma família). "Pessoas" é quantas vêm naquele convite; os pratos são à parte, cada família traz 2 ou 3 itens da ceia. As respostas do convite online aparecem aqui sozinhas (a página atualiza a cada 20 segundos); você também pode registrar uma resposta que chegou pelo WhatsApp clicando em Editar.</p>
+</main>
+
+<dialog id="dlg"><form id="f" method="dialog">
+  <h2 id="dt" style="margin-top:0">Convidado</h2>
+  <label for="fn">Nome (pessoa ou família)</label><input id="fn" required maxlength="80">
+  <label for="fs">Resposta</label>
+  <select id="fs"><option value="pendente">Sem resposta</option><option value="sim">Vai</option><option value="talvez">Talvez</option><option value="nao">Não vai</option></select>
+  <label for="fp">Quantas pessoas vêm</label><input id="fp" type="number" min="0" max="50" inputmode="numeric">
+  <label for="fpr">Pratos da ceia (um por linha)</label><textarea id="fpr" rows="3" maxlength="400" placeholder="Farofa&#10;Pudim"></textarea>
+  <label for="fo">Observações (restrição alimentar, horário, o que vai levar…)</label><textarea id="fo" rows="3" maxlength="500"></textarea>
+  <div class="row"><button type="button" class="ghost" id="del">Remover</button><button type="button" class="ghost" id="cancel">Cancelar</button><button type="submit">Salvar</button></div>
+</form></dialog>
+
+<dialog id="pdlg"><form id="pf" method="dialog">
+  <h2 style="margin-top:0">Colar lista de convidados</h2>
+  <label for="pt">Um nome por linha (ex.: Tia Marta e família)</label><textarea id="pt" rows="8"></textarea>
+  <div class="row"><button type="button" class="ghost" id="pcancel">Cancelar</button><button type="submit">Adicionar todos</button></div>
+</form></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LBL={sim:'Vai',talvez:'Talvez',nao:'Não vai',pendente:'Sem resposta'};
+const COL={sim:'var(--green)',talvez:'#d4a017',nao:'var(--acc)',pendente:'var(--line)'};
+let rows=[],filt='todos',db=null,editing=null,loaded=false;
+const msg=t=>{$('#msg').textContent=t};
+const st=r=>LBL[r.status]?r.status:'pendente';
+const pr=r=>Array.isArray(r.pratos)?r.pratos.map(x=>String(x).trim()).filter(Boolean):[];
+const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const ppl=r=>Math.max(0,parseInt(r.pessoas)||0);
+const fmt=iso=>{if(!iso)return'';const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
+
+function render(){
+  const c={sim:0,talvez:0,nao:0,pendente:0};let tot=0,talvezP=0;
+  rows.forEach(r=>{c[st(r)]++;if(st(r)==='sim')tot+=ppl(r);if(st(r)==='talvez')talvezP+=ppl(r)});
+  const n=rows.length,resp=n-c.pendente;
+  $('#total').textContent=tot;
+  $('#heroSub').textContent=!loaded?'Carregando as respostas…':n?`${c.sim} de ${n} convites confirmados`+(talvezP?` · mais ${talvezP} talvez`:''):'Nenhum convidado na lista ainda';
+  const cards=[['todos','Convites',n,''],['sim','Confirmados',c.sim,'sim'],['nao','Não vão',c.nao,'nao'],['pendente','Sem resposta',c.pendente,'pend']];
+  if(c.talvez)cards.splice(3,0,['talvez','Talvez',c.talvez,'talvez']);
+  $('#stats').innerHTML=cards.map(([k,l,v,cl])=>`<button class="st ${cl} ${filt===k?'on':''}" data-f="${k}"><b>${v}</b><span>${l}</span></button>`).join('');
+  $('#bar').innerHTML=n?['sim','talvez','nao','pendente'].map(k=>c[k]?`<i style="width:${c[k]/n*100}%;background:${COL[k]}" title="${LBL[k]}: ${c[k]}"></i>`:'').join(''):'';
+  $('#legend').textContent=n?`${resp} de ${n} convites já responderam (${Math.round(resp/n*100)}%).`:'';
+  const q=$('#q').value.trim().toLowerCase();
+  const order={pendente:0,talvez:1,sim:2,nao:3};
+  const list=rows.filter(r=>(filt==='todos'||st(r)===filt)&&(!q||String(r.nome||'').toLowerCase().includes(q)))
+    .sort((a,b)=>order[st(a)]-order[st(b)]||String(a.nome||'').localeCompare(String(b.nome||''),'pt-BR'));
+  $('#list').innerHTML=!loaded?'<div class="empty">Carregando…</div>':!n?'<div class="empty">Sua lista está vazia. Use "Colar lista" para colar os nomes da família de uma vez.</div>':!list.length?'<div class="empty">Ninguém aqui com esse filtro.</div>':
+    `<table class="stack"><thead><tr><th>Nome</th><th>Resposta</th><th>Pessoas</th><th>Pratos</th><th>Observações</th><th>Respondeu em</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td><b>${esc(r.nome)}</b></td><td><span class="pill p-${st(r)}">${LBL[st(r)]}</span></td><td>${st(r)==='sim'||st(r)==='talvez'?ppl(r):''}</td><td class="obs">${esc(pr(r).join(', '))}</td><td class="obs">${esc(r.obs)}</td><td class="obs">${esc(fmt(r.respondidoEm))}</td><td><button class="ghost" data-e="${esc(r.id)}">Editar</button></td></tr>`).join('')}</tbody></table>`;
+  const items=[];rows.filter(r=>st(r)==='sim'||st(r)==='talvez').forEach(r=>pr(r).forEach(x=>items.push({x,quem:r.nome,s:st(r)})));
+  const cnt={};items.forEach(i=>{const k=norm(i.x);cnt[k]=(cnt[k]||0)+1});
+  items.sort((a,b)=>a.x.localeCompare(b.x,'pt-BR'));
+  const conf=items.filter(i=>i.s==='sim').length,rep=Object.values(cnt).filter(v=>v>1).length;
+  $('#pratos').innerHTML=items.length?`<p class="legend" style="margin:0 0 10px">${conf} ${conf===1?'item confirmado':'itens confirmados'}${items.length>conf?` e mais ${items.length-conf} de quem disse talvez`:''}${rep?` · <b style="color:var(--acc)">${rep} ${rep===1?'prato repetido':'pratos repetidos'}</b>`:''}</p><table class="stack"><thead><tr><th>Prato</th><th>Quem leva</th></tr></thead><tbody>${items.map(i=>`<tr><td><b>${esc(i.x)}</b>${cnt[norm(i.x)]>1?' <span class="pill p-nao">repetido</span>':''}</td><td>${esc(i.quem)}${i.s==='talvez'?' <span class="pill p-talvez">talvez</span>':''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhum prato combinado ainda. Cada família costuma trazer 2 ou 3 itens.</div>';
+  const ns=rows.filter(r=>String(r.obs||'').trim());
+  $('#notes').innerHTML=ns.length?`<div class="notes">${ns.map(r=>`<div class="note"><b>${esc(r.nome)} · ${LBL[st(r)]}</b>${esc(r.obs)}</div>`).join('')}</div>`:'<div class="empty">Nenhuma observação por enquanto.</div>';
+}
+
+$('#stats').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=b.dataset.f===filt?'todos':b.dataset.f;render()});
+$('#q').addEventListener('input',render);
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)openEdit(rows.find(r=>r.id===b.dataset.e))});
+
+function openEdit(r){
+  editing=r||null;
+  $('#dt').textContent=r?'Editar convidado':'Novo convidado';
+  $('#fn').value=r?.nome||'';$('#fs').value=r?st(r):'pendente';$('#fp').value=r?ppl(r)||'':'';$('#fo').value=r?.obs||'';$('#fpr').value=r?pr(r).join('\n'):'';
+  $('#del').style.display=r?'':'none';
+  $('#dlg').showModal();$('#fn').focus();
+}
+$('#add').addEventListener('click',()=>openEdit(null));
+$('#cancel').addEventListener('click',()=>$('#dlg').close());
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const nome=$('#fn').value.trim();if(!nome)return;
+  const status=$('#fs').value;
+  const data={nome,status,pessoas:parseInt($('#fp').value)||0,obs:$('#fo').value.trim(),pratos:$('#fpr').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,10)};
+  $('#dlg').close();
+  try{
+    if(editing)await api('/api/admin/convidados/'+editing.id,{method:'PUT',body:JSON.stringify(data)});
+    else await api('/api/admin/convidados',{method:'POST',body:JSON.stringify(data)});
+    msg('Salvo.');await load();
+  }catch(err){msg('Não consegui salvar. Tente de novo.')}
+});
+$('#del').addEventListener('click',async()=>{
+  if(!editing)return;
+  if($('#del').dataset.sure!=='1'){$('#del').dataset.sure='1';$('#del').textContent='Confirmar remoção';return}
+  $('#del').dataset.sure='';$('#del').textContent='Remover';
+  const id=editing.id;$('#dlg').close();
+  try{await api('/api/admin/convidados/'+id,{method:'DELETE'});msg('Removido.');await load()}catch(err){msg('Não consegui remover.')}
+});
+$('#dlg').addEventListener('close',()=>{$('#del').dataset.sure='';$('#del').textContent='Remover'});
+
+$('#paste').addEventListener('click',()=>{$('#pt').value='';$('#pdlg').showModal();$('#pt').focus()});
+$('#pcancel').addEventListener('click',()=>$('#pdlg').close());
+$('#pf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const names=$('#pt').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  $('#pdlg').close();let ok=0;
+  try{const d=await api('/api/admin/lista',{method:'POST',body:JSON.stringify({nomes:names})});ok=d.adicionados;await load()}catch(e){}
+  msg(ok?`${ok} convidados adicionados.`:'Esses nomes já estavam na lista.');
+});
+
+$('#copy').addEventListener('click',async()=>{
+  const g=k=>rows.filter(r=>st(r)===k).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
+  const tot=g('sim').reduce((s,r)=>s+ppl(r),0);
+  const line=r=>`- ${r.nome}${ppl(r)?` (${ppl(r)})`:''}${pr(r).length?` · leva: ${pr(r).join(', ')}`:''}${r.obs?` — ${r.obs}`:''}`;
+  const ceia=g('sim').flatMap(r=>pr(r).map(x=>`- ${x} (${r.nome})`));
+  let t=`Natal 24/12, 19h — ${tot} pessoas confirmadas\n\nVão:\n${g('sim').map(line).join('\n')||'-'}`;
+  if(g('talvez').length)t+=`\n\nTalvez:\n${g('talvez').map(line).join('\n')}`;
+  t+=`\n\nPratos da ceia (${ceia.length}):\n${ceia.join('\n')||'-'}`;
+  t+=`\n\nNão vão:\n${g('nao').map(line).join('\n')||'-'}\n\nSem resposta:\n${g('pendente').map(r=>'- '+r.nome).join('\n')||'-'}`;
+  try{await navigator.clipboard.writeText(t);msg('Resumo copiado. É só colar no WhatsApp.')}catch(err){msg('O navegador não deixou copiar.')}
+});
+
+async function api(path,opt={}){
+  const r=await fetch(path,{...opt,headers:{'Content-Type':'application/json',...(opt.headers||{})}});
+  if(r.status===401){showLogin();throw new Error('login')}
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.erro||'erro');
+  return d;
+}
+let poll=null;
+async function load(){
+  try{const d=await api('/api/admin/convidados');rows=d.convidados;loaded=true;render();
+    if($('#app').hidden){$('#login').hidden=true;$('#app').hidden=false}
+  }catch(e){if(e.message!=='login')msg('Não consegui atualizar. Tentando de novo…')}
+}
+function showLogin(){clearInterval(poll);poll=null;$('#app').hidden=true;$('#login').hidden=false;$('#ls').focus()}
+function start(){load();clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&!$('#dlg').open&&!$('#pdlg').open)load()},20000)}
+$('#lf').addEventListener('submit',async e=>{
+  e.preventDefault();$('#lmsg').textContent='';
+  try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senha:$('#ls').value})});
+    const d=await r.json();if(!r.ok)throw new Error(d.erro);$('#ls').value='';start()}
+  catch(err){$('#lmsg').textContent=err.message||'Não deu para entrar.'}
+});
+$('#sair').addEventListener('click',async()=>{await fetch('/api/logout',{method:'POST'});rows=[];showLogin()});
+$('#copyLink').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.origin+'/');msg('Link do convite copiado.')}catch(e){msg('Link do convite: '+location.origin+'/')}});
+start();
+}
+</script>
+</body>
+</html>

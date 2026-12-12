@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Natal em família · 24 de dezembro</title>
+<meta name="description" content="Você está convidado para o Natal em família: 24 de dezembro, 19h. Confirme sua presença e conte o que vai levar para a ceia.">
+<meta property="og:title" content="Natal em família · 24/12 às 19h">
+<meta property="og:description" content="Confirme sua presença e conte o que vai levar para a ceia.">
+<meta property="og:image" content="/convite.jpg">
+<meta name="theme-color" content="#a8322f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yellowtail&family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#a8322f;--pink:#d98a88;--cream:#f3eee4;--card:#fbf8f2;--green:#2f4a12;--ink:#2a1d1a;--mut:#6f625b;--line:#e2d8c8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;background:repeating-linear-gradient(90deg,var(--red) 0 26px,var(--pink) 26px 52px);min-height:100vh;padding:18px 12px 40px}
+main{max-width:560px;margin:0 auto;display:grid;gap:18px}
+.art{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 10px 30px #0005}
+.card{background:var(--cream);border:3px solid var(--green);border-radius:24px;padding:24px clamp(16px,5vw,32px);box-shadow:0 10px 30px #0004}
+h1{font:400 clamp(40px,11vw,56px)/1.05 Yellowtail,cursive;color:var(--red);margin:0 0 6px;text-align:center}
+.sub{text-align:center;color:var(--green);margin:0 0 18px}
+.sub a{color:var(--green)}
+label,.lbl{display:block;font-weight:600;margin:18px 0 6px}
+.hint{font-size:14px;color:var(--mut);margin:-2px 0 8px}
+input,textarea{width:100%;font:16px Poppins,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opts button{background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:600}
+.opts button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.opts button.nao[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+button{font:600 16px Poppins,system-ui,sans-serif;min-height:46px;padding:8px 16px;border-radius:12px;border:0;background:var(--red);color:#fff;cursor:pointer}
+button:disabled{opacity:.6}
+.step{display:flex;align-items:center;gap:12px}
+.step button{width:46px;padding:0;background:var(--green);font-size:22px}
+.step output{font-size:26px;font-weight:800;min-width:2ch;text-align:center}
+.add{display:flex;gap:8px}.add input{flex:1}.add button{background:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#e3ecd5;color:var(--green);border-radius:99px;padding:4px 6px 4px 12px;font-weight:600;font-size:15px}
+.chip button{min-height:30px;width:30px;padding:0;background:transparent;color:var(--green);font-size:18px}
+.ja{background:var(--card);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mut);margin-top:10px}
+.ja b{color:var(--ink)}
+.send{width:100%;margin-top:24px;font-size:18px;min-height:54px}
+.err{color:var(--red);font-weight:600;min-height:1.5em;margin:10px 0 0}
+.done{text-align:center}
+.done p{margin:6px 0}
+.done .big{font-size:20px;font-weight:600;color:var(--green)}
+.resumo{text-align:left;background:var(--card);border-radius:14px;padding:12px 16px;margin:16px 0;font-size:15px}
+.link{background:transparent;color:var(--green);text-decoration:underline;min-height:44px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <img class="art" src="/convite.jpg" width="720" height="1015" alt="Convite de Natal: um gato enrolado em pisca-pisca. 24 de dezembro, 19h, Rua Coronel Lima Rocha 321, Casa Amarela.">
+
+  <section class="card" id="formCard">
+    <h1>Você vem?</h1>
+    <p class="sub">24 de dezembro, 19h · <a href="https://www.google.com/maps/search/?api=1&query=Rua%20Coronel%20Lima%20Rocha%20321%20Casa%20Amarela" rel="noopener">Rua Coronel Lima Rocha 321, Casa Amarela</a></p>
+    <form id="f" novalidate>
+      <label for="nome">Seu nome ou da sua família</label>
+      <input id="nome" autocomplete="name" maxlength="80" placeholder="Ex.: Tia Marta e família" required>
+
+      <span class="lbl" id="lv">Você vai?</span>
+      <div class="opts" role="group" aria-labelledby="lv">
+        <button type="button" data-s="sim" aria-pressed="false">Vou!</button>
+        <button type="button" data-s="talvez" aria-pressed="false">Talvez</button>
+        <button type="button" class="nao" data-s="nao" aria-pressed="false">Não vou</button>
+      </div>
+
+      <div id="vem" hidden>
+        <span class="lbl" id="lp">Quantas pessoas vêm, contando com você?</span>
+        <div class="step" role="group" aria-labelledby="lp">
+          <button type="button" id="menos" aria-label="Menos uma pessoa">−</button>
+          <output id="pess" aria-live="polite">1</output>
+          <button type="button" id="mais" aria-label="Mais uma pessoa">+</button>
+        </div>
+
+        <label for="prato">Pratos da ceia</label>
+        <p class="hint">Cada família traz 2 ou 3 itens. Escreva um e toque em Adicionar.</p>
+        <div class="add"><input id="prato" maxlength="60" placeholder="Ex.: Farofa, pudim, refrigerante"><button type="button" id="addp">Adicionar</button></div>
+        <div class="chips" id="chips"></div>
+        <div class="ja" id="ja" hidden></div>
+      </div>
+
+      <label for="obs">Algum recado? <span style="font-weight:400;color:var(--mut)">(opcional)</span></label>
+      <textarea id="obs" rows="3" maxlength="500" placeholder="Restrição alimentar, se chega mais tarde…"></textarea>
+
+      <button class="send" id="enviar">Confirmar</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="card done" id="doneCard" hidden>
+    <h1 id="dt">Obrigada!</h1>
+    <p class="big" id="dmsg"></p>
+    <div class="resumo" id="dres"></div>
+    <button type="button" class="link" id="alterar">Alterar minha resposta</button>
+  </section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const KEY='natal2026-resposta';
+let status='',pessoas=1,pratos=[],mine=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+let outros=[];
+
+function setStatus(s){status=s;document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));$('#vem').hidden=!(s==='sim'||s==='talvez');}
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>setStatus(b.dataset.s)));
+const showP=()=>{$('#pess').textContent=pessoas};
+$('#menos').addEventListener('click',()=>{pessoas=Math.max(1,pessoas-1);showP()});
+$('#mais').addEventListener('click',()=>{pessoas=Math.min(30,pessoas+1);showP()});
+
+function chips(){
+  $('#chips').innerHTML=pratos.map((p,i)=>`<span class="chip">${esc(p)}<button type="button" data-i="${i}" aria-label="Tirar ${esc(p)}">×</button></span>`).join('');
+  const mineN=new Set(pratos.map(norm));
+  const lista=outros.filter(x=>!mineN.has(norm(x)));
+  const rep=pratos.filter(p=>outros.some(x=>norm(x)===norm(p)));
+  $('#ja').hidden=!lista.length&&!rep.length;
+  $('#ja').innerHTML=(lista.length?`Já combinados por outras famílias: <b>${lista.map(esc).join(', ')}</b>.`:'')+(rep.length?` <br>Atenção: alguém já vai levar ${rep.map(esc).join(', ')}.`:'');
+}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){pratos.splice(+b.dataset.i,1);chips()}});
+function addPrato(){const v=$('#prato').value.trim();if(!v)return;if(pratos.length>=10||pratos.some(p=>norm(p)===norm(v))){$('#prato').value='';return}pratos.push(v);$('#prato').value='';chips();$('#prato').focus()}
+$('#addp').addEventListener('click',addPrato);
+$('#prato').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addPrato()}});
+
+async function loadOutros(){
+  try{const r=await fetch('/api/pratos');const d=await r.json();
+    const meus=new Set(((mine&&mine.pratos)||[]).map(norm));
+    // tira uma ocorrência de cada prato meu (já salvo) para não me avisar de mim mesmo
+    outros=d.pratos.filter(x=>{const k=norm(x);if(meus.has(k)){meus.delete(k);return false}return true});chips()}catch(e){}
+}
+
+function showDone(r){
+  $('#formCard').hidden=true;$('#doneCard').hidden=false;
+  const s=r.status;
+  $('#dt').textContent=s==='nao'?'Que pena!':'Obrigada!';
+  $('#dmsg').textContent=s==='sim'?'Sua presença está confirmada. Até dia 24!':s==='talvez'?'Anotamos seu talvez. Se decidir, é só voltar aqui.':'Vamos sentir sua falta. Se mudar de ideia, é só voltar aqui.';
+  $('#dres').innerHTML=`<b>${esc(r.nome)}</b><br>`+(s!=='nao'?`${r.pessoas} ${r.pessoas==1?'pessoa':'pessoas'}`+(r.pratos.length?`<br>Leva: ${r.pratos.map(esc).join(', ')}`:''):'Não vai')+(r.obs?`<br>Recado: ${esc(r.obs)}`:'');
+  window.scrollTo({top:$('#doneCard').offsetTop-20,behavior:'smooth'});
+}
+$('#alterar').addEventListener('click',()=>{$('#doneCard').hidden=true;$('#formCard').hidden=false;$('#nome').focus()});
+
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();$('#err').textContent='';
+  if($('#prato').value.trim())addPrato();
+  const nome=$('#nome').value.trim();
+  if(!nome){$('#err').textContent='Escreva seu nome.';$('#nome').focus();return}
+  if(!status){$('#err').textContent='Conte se você vai.';return}
+  const data={nome,status,pessoas:status==='nao'?0:pessoas,pratos:status==='nao'?[]:pratos,obs:$('#obs').value.trim()};
+  $('#enviar').disabled=true;$('#enviar').textContent='Enviando…';
+  try{
+    let r;
+    if(mine)r=await fetch('/api/respostas/'+mine.id,{method:'PUT',headers:{'Content-Type':'application/json','X-Token':mine.token},body:JSON.stringify(data)});
+    if(!mine||r.status===404)r=await fetch('/api/respostas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.erro||'erro');
+    mine={id:d.id,token:d.token||mine.token,pratos:d.pratos};
+    try{localStorage.setItem(KEY,JSON.stringify({id:mine.id,token:mine.token}))}catch(_){}
+    showDone(d);loadOutros();
+  }catch(err){$('#err').textContent=err.message&&err.message!=='erro'&&!/fetch/i.test(err.message)?err.message:'Não deu para enviar. Confira a internet e tente de novo.'}
+  finally{$('#enviar').disabled=false;$('#enviar').textContent=mine?'Salvar alterações':'Confirmar'}
+});
+
+(async()=>{
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
+  if(saved&&saved.id&&saved.token){
+    try{const r=await fetch('/api/respostas/'+saved.id,{headers:{'X-Token':saved.token}});
+      if(r.ok){const d=await r.json();mine={...saved,pratos:d.pratos};
+        $('#nome').value=d.nome;setStatus(d.status);pessoas=Math.max(1,d.pessoas||1);showP();pratos=[...d.pratos];$('#obs').value=d.obs||'';
+        $('#enviar').textContent='Salvar alterações';showDone(d)}
+    }catch(_){}
+  }
+  loadOutros();
+})();
+}
+</script>
+</body>
+</html>
