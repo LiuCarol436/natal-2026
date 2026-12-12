@@ -40,11 +40,21 @@ function clean(b, admin) {
   if ('status' in b) o.status = STATUS.includes(b.status) && (admin || b.status !== 'pendente') ? b.status : null;
   if ('pessoas' in b) o.pessoas = Math.max(0, Math.min(50, parseInt(b.pessoas) || 0));
   if ('obs' in b) o.obs = str(b.obs, 500);
-  if ('pratos' in b) o.pratos = (Array.isArray(b.pratos) ? b.pratos : []).map(x => str(x, 60)).filter(Boolean).slice(0, 10);
+  if ('pratos' in b) o.pratos = (Array.isArray(b.pratos) ? b.pratos : []).map(prato).filter(x => x.nome).slice(0, 10);
   return o;
 }
-const publico = r => ({ id: r.id, nome: r.nome, status: r.status, pessoas: r.pessoas, pratos: r.pratos || [], obs: r.obs || '' });
-const admin = r => { const { token, ...rest } = r; return rest; };
+const TIPOS = ['salgado', 'doce'];
+// prato = { nome, tipo }; aceita texto simples, com "(doce)"/"(salgado)" no fim
+function prato(x) {
+  if (x && typeof x === 'object') return { nome: str(x.nome, 60), tipo: TIPOS.includes(x.tipo) ? x.tipo : '' };
+  let nome = str(x, 80), tipo = '';
+  const m = nome.match(/\s*\((salgado|doce)\)\s*$/i);
+  if (m) { tipo = m[1].toLowerCase(); nome = nome.slice(0, m.index).trim(); }
+  return { nome: nome.slice(0, 60), tipo };
+}
+const pratosDe = r => (r.pratos || []).map(prato).filter(x => x.nome);
+const publico = r => ({ id: r.id, nome: r.nome, status: r.status, pessoas: r.pessoas, pratos: pratosDe(r), obs: r.obs || '' });
+const admin = r => { const { token, ...rest } = r; return { ...rest, pratos: pratosDe(r) }; };
 const tokOk = (r, t) => r && r.token && typeof t === 'string' && t.length === r.token.length && crypto.timingSafeEqual(Buffer.from(t), Buffer.from(r.token));
 
 // ---------- sessões e limites ----------
@@ -111,7 +121,7 @@ async function rota(req, res) {
 
   // ----- público -----
   if (m === 'GET' && p === '/api/pratos') {
-    const pratos = rows.filter(r => r.status === 'sim' || r.status === 'talvez').flatMap(r => r.pratos || []);
+    const pratos = rows.filter(r => r.status === 'sim' || r.status === 'talvez').flatMap(pratosDe);
     return json(res, 200, { pratos });
   }
   if (m === 'POST' && p === '/api/respostas') {

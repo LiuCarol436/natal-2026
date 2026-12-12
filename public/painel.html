@@ -111,7 +111,7 @@ dialog input,dialog select,dialog textarea{width:100%}
   <label for="fs">Resposta</label>
   <select id="fs"><option value="pendente">Sem resposta</option><option value="sim">Vai</option><option value="talvez">Talvez</option><option value="nao">Não vai</option></select>
   <label for="fp">Quantas pessoas vêm</label><input id="fp" type="number" min="0" max="50" inputmode="numeric">
-  <label for="fpr">Pratos da ceia (um por linha)</label><textarea id="fpr" rows="3" maxlength="400" placeholder="Farofa&#10;Pudim"></textarea>
+  <label for="fpr">Pratos da ceia (um por linha; escreva "(salgado)" ou "(doce)" no fim)</label><textarea id="fpr" rows="3" maxlength="500" placeholder="Farofa (salgado)&#10;Pudim (doce)"></textarea>
   <label for="fo">Observações (restrição alimentar, horário, o que vai levar…)</label><textarea id="fo" rows="3" maxlength="500"></textarea>
   <div class="row"><button type="button" class="ghost" id="del">Remover</button><button type="button" class="ghost" id="cancel">Cancelar</button><button type="submit">Salvar</button></div>
 </form></dialog>
@@ -131,7 +131,8 @@ const COL={sim:'var(--green)',talvez:'#d4a017',nao:'var(--acc)',pendente:'var(--
 let rows=[],filt='todos',db=null,editing=null,loaded=false;
 const msg=t=>{$('#msg').textContent=t};
 const st=r=>LBL[r.status]?r.status:'pendente';
-const pr=r=>Array.isArray(r.pratos)?r.pratos.map(x=>String(x).trim()).filter(Boolean):[];
+const prx=r=>Array.isArray(r.pratos)?r.pratos.map(x=>typeof x==='string'?{nome:x,tipo:''}:{nome:String(x?.nome||''),tipo:x?.tipo||''}).filter(x=>x.nome.trim()):[];
+const pr=r=>prx(r).map(x=>x.tipo?`${x.nome} (${x.tipo})`:x.nome);
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const ppl=r=>Math.max(0,parseInt(r.pessoas)||0);
 const fmt=iso=>{if(!iso)return'';const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
@@ -153,11 +154,12 @@ function render(){
     .sort((a,b)=>order[st(a)]-order[st(b)]||String(a.nome||'').localeCompare(String(b.nome||''),'pt-BR'));
   $('#list').innerHTML=!loaded?'<div class="empty">Carregando…</div>':!n?'<div class="empty">Sua lista está vazia. Use "Colar lista" para colar os nomes da família de uma vez.</div>':!list.length?'<div class="empty">Ninguém aqui com esse filtro.</div>':
     `<table class="stack"><thead><tr><th>Nome</th><th>Resposta</th><th>Pessoas</th><th>Pratos</th><th>Observações</th><th>Respondeu em</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td><b>${esc(r.nome)}</b></td><td><span class="pill p-${st(r)}">${LBL[st(r)]}</span></td><td>${st(r)==='sim'||st(r)==='talvez'?ppl(r):''}</td><td class="obs">${esc(pr(r).join(', '))}</td><td class="obs">${esc(r.obs)}</td><td class="obs">${esc(fmt(r.respondidoEm))}</td><td><button class="ghost" data-e="${esc(r.id)}">Editar</button></td></tr>`).join('')}</tbody></table>`;
-  const items=[];rows.filter(r=>st(r)==='sim'||st(r)==='talvez').forEach(r=>pr(r).forEach(x=>items.push({x,quem:r.nome,s:st(r)})));
+  const items=[];rows.filter(r=>st(r)==='sim'||st(r)==='talvez').forEach(r=>prx(r).forEach(p=>items.push({x:p.nome,t:p.tipo,quem:r.nome,s:st(r)})));
   const cnt={};items.forEach(i=>{const k=norm(i.x);cnt[k]=(cnt[k]||0)+1});
-  items.sort((a,b)=>a.x.localeCompare(b.x,'pt-BR'));
+  const TO={salgado:0,doce:1,'':2};items.sort((a,b)=>TO[a.t]-TO[b.t]||a.x.localeCompare(b.x,'pt-BR'));
+  const nS=items.filter(i=>i.t==='salgado').length,nD=items.filter(i=>i.t==='doce').length;
   const conf=items.filter(i=>i.s==='sim').length,rep=Object.values(cnt).filter(v=>v>1).length;
-  $('#pratos').innerHTML=items.length?`<p class="legend" style="margin:0 0 10px">${conf} ${conf===1?'item confirmado':'itens confirmados'}${items.length>conf?` e mais ${items.length-conf} de quem disse talvez`:''}${rep?` · <b style="color:var(--acc)">${rep} ${rep===1?'prato repetido':'pratos repetidos'}</b>`:''}</p><table class="stack"><thead><tr><th>Prato</th><th>Quem leva</th></tr></thead><tbody>${items.map(i=>`<tr><td><b>${esc(i.x)}</b>${cnt[norm(i.x)]>1?' <span class="pill p-nao">repetido</span>':''}</td><td>${esc(i.quem)}${i.s==='talvez'?' <span class="pill p-talvez">talvez</span>':''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhum prato combinado ainda. Cada família traz 2 ou 3 itens: pelo menos 1 salgado e 1 doce.</div>';
+  $('#pratos').innerHTML=items.length?`<p class="legend" style="margin:0 0 10px">${conf} ${conf===1?'item confirmado':'itens confirmados'} (${nS} ${nS===1?'salgado':'salgados'}, ${nD} ${nD===1?'doce':'doces'})${items.length>conf?` e mais ${items.length-conf} de quem disse talvez`:''}${rep?` · <b style="color:var(--acc)">${rep} ${rep===1?'prato repetido':'pratos repetidos'}</b>`:''}</p><table class="stack"><thead><tr><th>Prato</th><th>Tipo</th><th>Quem leva</th></tr></thead><tbody>${items.map(i=>`<tr><td><b>${esc(i.x)}</b>${cnt[norm(i.x)]>1?' <span class="pill p-nao">repetido</span>':''}</td><td>${i.t==='doce'?'Doce':i.t==='salgado'?'Salgado':''}</td><td>${esc(i.quem)}${i.s==='talvez'?' <span class="pill p-talvez">talvez</span>':''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhum prato combinado ainda. Cada família traz 2 ou 3 itens: pelo menos 1 salgado e 1 doce.</div>';
   const ns=rows.filter(r=>String(r.obs||'').trim());
   $('#notes').innerHTML=ns.length?`<div class="notes">${ns.map(r=>`<div class="note"><b>${esc(r.nome)} · ${LBL[st(r)]}</b>${esc(r.obs)}</div>`).join('')}</div>`:'<div class="empty">Nenhuma observação por enquanto.</div>';
 }

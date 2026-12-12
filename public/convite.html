@@ -50,7 +50,18 @@ button:disabled{opacity:.6}
 .chip{display:inline-flex;align-items:center;gap:4px;background:#e3ecd5;color:var(--green);border-radius:99px;padding:4px 6px 4px 12px;font-weight:600;font-size:15px}
 .chip button{min-height:30px;width:30px;padding:0;background:transparent;color:var(--green);font-size:18px}
 .ja{background:var(--card);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mut);margin-top:10px}
-.ja b{color:var(--ink)}
+.mesa{background:var(--card);border:1.5px dashed var(--green);border-radius:16px;padding:14px 16px;margin:0 0 6px}
+.mesa h2{font:600 17px Poppins,system-ui,sans-serif;color:var(--green);margin:0 0 8px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cols h3{font-size:14px;margin:0 0 6px;color:var(--red)}
+.cols ul{margin:0;padding:0;list-style:none;font-size:15px}
+.cols li{padding:2px 0;border-bottom:1px dotted var(--line)}
+.vazio{font-size:14px;color:var(--mut);margin:0}
+.tipo{display:flex;gap:8px;margin-bottom:8px}
+.tipo button{flex:1;background:var(--card);color:var(--ink);border:2px solid var(--line);min-height:42px}
+.tipo button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.chip small{font-weight:500;opacity:.75}
+.falta{font-size:14px;color:var(--red);font-weight:600;margin:8px 0 0}
 .send{width:100%;margin-top:24px;font-size:18px;min-height:54px}
 .err{color:var(--red);font-weight:600;min-height:1.5em;margin:10px 0 0}
 .done{text-align:center}
@@ -89,10 +100,16 @@ button:disabled{opacity:.6}
           <button type="button" id="mais" aria-label="Mais uma pessoa">+</button>
         </div>
 
+        <section class="mesa" aria-live="polite" style="margin-top:18px">
+          <h2>Na mesa até agora</h2>
+          <div id="mesa"><p class="vazio">Carregando…</p></div>
+        </section>
         <label for="prato">Pratos da ceia</label>
-        <p class="hint">Cada família traz 2 ou 3 itens, sendo <b>pelo menos 1 salgado e 1 doce</b>. Escreva um e toque em Adicionar.</p>
-        <div class="add"><input id="prato" maxlength="60" placeholder="Ex.: Farofa (salgado), pudim (doce)"><button type="button" id="addp">Adicionar</button></div>
+        <p class="hint">Cada família traz 2 ou 3 itens, sendo <b>pelo menos 1 salgado e 1 doce</b>. Escolha salgado ou doce, escreva o prato e toque em Adicionar.</p>
+        <div class="tipo" role="group" aria-label="Tipo do prato"><button type="button" data-t="salgado" aria-pressed="false">Salgado</button><button type="button" data-t="doce" aria-pressed="false">Doce</button></div>
+        <div class="add"><input id="prato" maxlength="60" placeholder="Ex.: Farofa"><button type="button" id="addp">Adicionar</button></div>
         <div class="chips" id="chips"></div>
+        <p class="falta" id="falta" hidden></p>
         <div class="ja" id="ja" hidden></div>
       </div>
 
@@ -115,7 +132,7 @@ button:disabled{opacity:.6}
 {
 const $=s=>document.querySelector(s);
 const KEY='natal2026-resposta';
-let status='',pessoas=1,pratos=[],mine=null;
+let status='',pessoas=1,pratos=[],mine=null,tipo='';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
 let outros=[];
@@ -126,24 +143,39 @@ const showP=()=>{$('#pess').textContent=pessoas};
 $('#menos').addEventListener('click',()=>{pessoas=Math.max(1,pessoas-1);showP()});
 $('#mais').addEventListener('click',()=>{pessoas=Math.min(30,pessoas+1);showP()});
 
+const TL={salgado:'salgado',doce:'doce'};
+function setTipo(t){tipo=t;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))}
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{setTipo(b.dataset.t);$('#prato').focus()}));
 function chips(){
-  $('#chips').innerHTML=pratos.map((p,i)=>`<span class="chip">${esc(p)}<button type="button" data-i="${i}" aria-label="Tirar ${esc(p)}">×</button></span>`).join('');
-  const mineN=new Set(pratos.map(norm));
-  const lista=outros.filter(x=>!mineN.has(norm(x)));
-  const rep=pratos.filter(p=>outros.some(x=>norm(x)===norm(p)));
-  $('#ja').hidden=!lista.length&&!rep.length;
-  $('#ja').innerHTML=(lista.length?`Já combinados por outras famílias: <b>${lista.map(esc).join(', ')}</b>.`:'')+(rep.length?` <br>Atenção: alguém já vai levar ${rep.map(esc).join(', ')}.`:'');
+  $('#chips').innerHTML=pratos.map((p,i)=>`<span class="chip">${esc(p.nome)}${p.tipo?` <small>${TL[p.tipo]}</small>`:''}<button type="button" data-i="${i}" aria-label="Tirar ${esc(p.nome)}">×</button></span>`).join('');
+  const rep=pratos.filter(p=>outros.some(x=>norm(x.nome)===norm(p.nome))).map(p=>p.nome);
+  $('#ja').hidden=!rep.length;
+  $('#ja').innerHTML=rep.length?`Atenção: alguém já vai levar ${rep.map(esc).join(', ')}. Que tal outra coisa?`:'';
+  const temS=pratos.some(p=>p.tipo==='salgado'),temD=pratos.some(p=>p.tipo==='doce');
+  const f=[!temS&&'1 salgado',!temD&&'1 doce'].filter(Boolean);
+  $('#falta').hidden=!pratos.length||!f.length;$('#falta').textContent=f.length?`Falta ${f.join(' e ')}.`:'';
+}
+function mesa(){
+  const todos=[...outros,...(mine?[]:[])];
+  const g=t=>todos.filter(x=>x.tipo===t).map(x=>x.nome);
+  const S=g('salgado'),D=g('doce'),O=todos.filter(x=>!x.tipo).map(x=>x.nome);
+  const ul=a=>a.length?`<ul>${a.sort((x,y)=>x.localeCompare(y,'pt-BR')).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="vazio">Nenhum ainda</p>';
+  $('#mesa').innerHTML=!todos.length?'<p class="vazio">Nenhum prato combinado ainda. Seja a primeira família!</p>':
+    `<div class="cols"><div><h3>Salgados</h3>${ul(S)}</div><div><h3>Doces</h3>${ul(D)}</div></div>`+(O.length?`<p class="vazio" style="margin-top:8px">Outros: ${O.map(esc).join(', ')}</p>`:'');
 }
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){pratos.splice(+b.dataset.i,1);chips()}});
-function addPrato(){const v=$('#prato').value.trim();if(!v)return;if(pratos.length>=10||pratos.some(p=>norm(p)===norm(v))){$('#prato').value='';return}pratos.push(v);$('#prato').value='';chips();$('#prato').focus()}
+function addPrato(){const v=$('#prato').value.trim();if(!v)return;if(!tipo){$('#falta').hidden=false;$('#falta').textContent='Toque em Salgado ou Doce antes de adicionar.';return}if(pratos.length>=10||pratos.some(p=>norm(p.nome)===norm(v))){$('#prato').value='';return}
+  pratos.push({nome:v,tipo});$('#prato').value='';setTipo('');
+  chips();$('#prato').focus()}
 $('#addp').addEventListener('click',addPrato);
 $('#prato').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addPrato()}});
 
 async function loadOutros(){
   try{const r=await fetch('/api/pratos');const d=await r.json();
-    const meus=new Set(((mine&&mine.pratos)||[]).map(norm));
-    // tira uma ocorrência de cada prato meu (já salvo) para não me avisar de mim mesmo
-    outros=d.pratos.filter(x=>{const k=norm(x);if(meus.has(k)){meus.delete(k);return false}return true});chips()}catch(e){}
+    const meus=((mine&&mine.pratos)||[]).map(p=>norm(p.nome));
+    // tira os meus pratos já salvos (uma vez cada) para mostrar só os das outras famílias
+    outros=d.pratos.filter(x=>{const i=meus.indexOf(norm(x.nome));if(i>=0){meus.splice(i,1);return false}return true});
+    mesa();chips()}catch(e){$('#mesa').innerHTML='<p class="vazio">Não deu para carregar a lista agora.</p>'}
 }
 
 function showDone(r){
@@ -151,14 +183,14 @@ function showDone(r){
   const s=r.status;
   $('#dt').textContent=s==='nao'?'Que pena!':'Obrigada!';
   $('#dmsg').textContent=s==='sim'?'Sua presença está confirmada. Até dia 24!':s==='talvez'?'Anotamos seu talvez. Se decidir, é só voltar aqui.':'Vamos sentir sua falta. Se mudar de ideia, é só voltar aqui.';
-  $('#dres').innerHTML=`<b>${esc(r.nome)}</b><br>`+(s!=='nao'?`${r.pessoas} ${r.pessoas==1?'pessoa':'pessoas'}`+(r.pratos.length?`<br>Leva: ${r.pratos.map(esc).join(', ')}`:''):'Não vai')+(r.obs?`<br>Recado: ${esc(r.obs)}`:'');
+  $('#dres').innerHTML=`<b>${esc(r.nome)}</b><br>`+(s!=='nao'?`${r.pessoas} ${r.pessoas==1?'pessoa':'pessoas'}`+(r.pratos.length?`<br>Leva: ${r.pratos.map(p=>esc(p.nome)+(p.tipo?' ('+p.tipo+')':'')).join(', ')}`:''):'Não vai')+(r.obs?`<br>Recado: ${esc(r.obs)}`:'');
   window.scrollTo({top:$('#doneCard').offsetTop-20,behavior:'smooth'});
 }
 $('#alterar').addEventListener('click',()=>{$('#doneCard').hidden=true;$('#formCard').hidden=false;$('#nome').focus()});
 
 $('#f').addEventListener('submit',async e=>{
   e.preventDefault();$('#err').textContent='';
-  if($('#prato').value.trim())addPrato();
+  if($('#prato').value.trim()){if(!tipo){addPrato();return}addPrato()}
   const nome=$('#nome').value.trim();
   if(!nome){$('#err').textContent='Escreva seu nome.';$('#nome').focus();return}
   if(!status){$('#err').textContent='Conte se você vai.';return}
@@ -182,7 +214,7 @@ $('#f').addEventListener('submit',async e=>{
   if(saved&&saved.id&&saved.token){
     try{const r=await fetch('/api/respostas/'+saved.id,{headers:{'X-Token':saved.token}});
       if(r.ok){const d=await r.json();mine={...saved,pratos:d.pratos};
-        $('#nome').value=d.nome;setStatus(d.status);pessoas=Math.max(1,d.pessoas||1);showP();pratos=[...d.pratos];$('#obs').value=d.obs||'';
+        $('#nome').value=d.nome;setStatus(d.status);pessoas=Math.max(1,d.pessoas||1);showP();pratos=d.pratos.map(p=>({...p}));$('#obs').value=d.obs||'';
         $('#enviar').textContent='Salvar alterações';showDone(d)}
     }catch(_){}
   }
