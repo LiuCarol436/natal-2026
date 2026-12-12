@@ -92,7 +92,7 @@ function body(req) {
     req.on('error', fail);
   });
 }
-const FILES = { '/': ['convite.html', 'text/html; charset=utf-8'], '/painel': ['painel.html', 'text/html; charset=utf-8'], '/convite.jpg': ['convite.jpg', 'image/jpeg'], '/convite2.jpg': ['convite2.jpg', 'image/jpeg'] };
+const FILES = { '/': ['convite.html', 'text/html; charset=utf-8'], '/painel': ['painel.html', 'text/html; charset=utf-8'], '/convite.jpg': ['convite.jpg', 'image/jpeg'], '/convite2.jpg': ['convite2.jpg', 'image/jpeg'], '/og.jpg': ['og.jpg', 'image/jpeg'] };
 const cache = {};
 function arquivo(res, nome, type) {
   const buf = cache[nome] || (cache[nome] = fs.readFileSync(path.join(PUB, nome)));
